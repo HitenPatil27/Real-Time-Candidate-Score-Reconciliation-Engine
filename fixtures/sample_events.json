@@ -1,0 +1,134 @@
+{
+  "description": "Sample fixture data covering 7+ edge cases for the reconciliation engine",
+  "edge_cases": {
+    "1_duplicate_event": "Events 1 and 2 are identical — second should be rejected as 409",
+    "2_out_of_order": "Candidate C002 gets interview score (later timestamp) before resume score (earlier timestamp)",
+    "3_all_below_threshold": "Candidate C003 has all scores below 70 — fallback to highest",
+    "4_tiebreaking": "Candidate C004 has two sources with identical score 85 — latest timestamp wins",
+    "5_single_source": "Candidate C005 has only one scoring source",
+    "6_score_update": "Candidate C006 gets two events from same source — latest supersedes",
+    "7_multiple_candidates": "Events interleaved across C001, C002, C003 to test isolation"
+  },
+  "events": [
+    {
+      "id": 1,
+      "candidate_id": "C001",
+      "source": "resume_scoring",
+      "score": 82.5,
+      "timestamp": "2026-08-15T10:00:00Z",
+      "note": "Normal event for C001"
+    },
+    {
+      "id": 2,
+      "candidate_id": "C001",
+      "source": "resume_scoring",
+      "score": 82.5,
+      "timestamp": "2026-08-15T10:00:00Z",
+      "note": "DUPLICATE of event 1 — should return 409"
+    },
+    {
+      "id": 3,
+      "candidate_id": "C001",
+      "source": "interview_scoring",
+      "score": 91.0,
+      "timestamp": "2026-08-15T11:00:00Z",
+      "note": "Interview score for C001 — higher priority and score, should win"
+    },
+    {
+      "id": 4,
+      "candidate_id": "C002",
+      "source": "interview_scoring",
+      "score": 78.0,
+      "timestamp": "2026-08-15T14:00:00Z",
+      "note": "OUT OF ORDER — this arrives first but has later timestamp"
+    },
+    {
+      "id": 5,
+      "candidate_id": "C002",
+      "source": "resume_scoring",
+      "score": 72.0,
+      "timestamp": "2026-08-15T09:00:00Z",
+      "note": "OUT OF ORDER — this arrives second but has earlier timestamp"
+    },
+    {
+      "id": 6,
+      "candidate_id": "C002",
+      "source": "skill_alignment",
+      "score": 88.5,
+      "timestamp": "2026-08-15T15:00:00Z",
+      "note": "Third source for C002 — highest score, should win"
+    },
+    {
+      "id": 7,
+      "candidate_id": "C003",
+      "source": "resume_scoring",
+      "score": 55.0,
+      "timestamp": "2026-08-15T10:00:00Z",
+      "note": "ALL BELOW THRESHOLD — score 55"
+    },
+    {
+      "id": 8,
+      "candidate_id": "C003",
+      "source": "interview_scoring",
+      "score": 62.0,
+      "timestamp": "2026-08-15T11:00:00Z",
+      "note": "ALL BELOW THRESHOLD — score 62"
+    },
+    {
+      "id": 9,
+      "candidate_id": "C003",
+      "source": "skill_alignment",
+      "score": 48.0,
+      "timestamp": "2026-08-15T12:00:00Z",
+      "note": "ALL BELOW THRESHOLD — score 48. Highest is 62 (interview), should fallback to it"
+    },
+    {
+      "id": 10,
+      "candidate_id": "C004",
+      "source": "resume_scoring",
+      "score": 85.0,
+      "timestamp": "2026-08-15T10:00:00Z",
+      "note": "TIEBREAKER — score 85, earlier timestamp"
+    },
+    {
+      "id": 11,
+      "candidate_id": "C004",
+      "source": "interview_scoring",
+      "score": 85.0,
+      "timestamp": "2026-08-15T12:00:00Z",
+      "note": "TIEBREAKER — score 85, later timestamp — should win due to latest timestamp"
+    },
+    {
+      "id": 12,
+      "candidate_id": "C005",
+      "source": "resume_scoring",
+      "score": 76.3,
+      "timestamp": "2026-08-15T09:30:00Z",
+      "note": "SINGLE SOURCE — only one event for this candidate"
+    },
+    {
+      "id": 13,
+      "candidate_id": "C006",
+      "source": "interview_scoring",
+      "score": 65.0,
+      "timestamp": "2026-08-15T10:00:00Z",
+      "note": "SCORE UPDATE — first interview score, below threshold"
+    },
+    {
+      "id": 14,
+      "candidate_id": "C006",
+      "source": "interview_scoring",
+      "score": 89.0,
+      "timestamp": "2026-08-15T14:00:00Z",
+      "note": "SCORE UPDATE — updated interview score from same source, latest timestamp wins"
+    },
+    {
+      "id": 15,
+      "candidate_id": "C006",
+      "source": "resume_scoring",
+      "score": 74.0,
+      "timestamp": "2026-08-15T09:00:00Z",
+      "note": "Resume score for C006 — lower than updated interview score"
+    }
+  ]
+}
